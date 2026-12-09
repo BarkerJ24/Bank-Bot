@@ -25,50 +25,66 @@ def after_three(round_total, doubles, roll_total):
     return round_total
 
 
-def play_round(target):
+def play_round(players, num_players):
     round_total = 0
     roll_num = 1
+    banked_players = 0
+    for player, info in players.items():
+        info[1] = 1
+        info[2] = 0
     while True:
         if roll_num <= 3:
             round_total = first_three(round_total)
         else:
-            bank = should_bank(round_total, target)
-            if bank:
-                return round_total
+            for player, info in players.items():
+                bank = should_bank(round_total, info)
+                if bank:
+                    if info[1] == 1:
+                        info[2] = round_total
+                        info[1] = 0
+                        banked_players += 1
+            if banked_players == num_players:
+                break
             doubles, roll_total = roll_dice()
             if roll_total == 7:
                 break
             round_total = after_three(round_total, doubles, roll_total)
         roll_num += 1
-    return 0
+    return players
 
 
-def should_bank(round_total, target):
-    if round_total >= target:
+def should_bank(round_total, info):
+    if round_total >= info[0]:
         return True
-    else:
-        return False
+    return False
 
 
-def average_for_target(target, trials):
-    total = 0
+def get_totals(players, trials, num_players):
+    totals = {}
     for i in range(trials):
-        round_bank = play_round(target)
-        total += round_bank
-    return total / trials
+        player_scores = play_round(players, num_players)
+        for player, items in player_scores.items():
+            if player not in totals:
+                totals[player] = 0
+            totals[player] += items[2]
+    return totals
 
 
-def run_sim(trials):
+def find_averages(players, trials, num_players):
+    averages = {}
+    totals = get_totals(players, trials, num_players)
+    for player, scores in totals.items():
+        if player not in averages:
+            averages[player] = 0
+        averages[player] = scores / trials
+    return averages
+
+
+def run_sim(trials, players, num_players):
     results = []
-    while True:
-        target = input("Give a target strategy: ")
-        if target == "":
-            break
-        average = average_for_target(int(target), trials)
-        results.append([target, average])
+    averages = find_averages(players, trials, num_players)
+    results.append(averages)
     return results
-
-
 
 
 def print_results(results):
@@ -81,20 +97,20 @@ def get_player_strats(num_players):
     player_strats = {}
     for player in range(num_players):
         target = input("Give a target strategy: ")
-        player = player
         if player not in player_strats:
-            player_strats[player] = []
-        player_strats[player].extend([int(target), 1, 0])
+            player_strats[f"Player {player+1}"] = []
+        player_strats[f"Player {player+1}"].extend([int(target), 1, 0])
     return player_strats
 
 
 def main():
     num_players = int(input("How many players? "))
     trials = int(input("Give a number of trials to simulate: "))
-    strats = get_player_strats(num_players)
-    # results = run_sim(trials, strats)
-    # print_results(results)
-    play_round(strats)
+    players = get_player_strats(num_players)
+    results = run_sim(trials, players, num_players)
+    print_results(results)
+    # players = play_round(players)
+    # print(players)
 
 
 if __name__ == "__main__":
