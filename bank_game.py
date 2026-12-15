@@ -159,7 +159,10 @@ def search_strategies(rounds, trials, num_players):
     all_results = {}
     players = get_player_strats_for_search(num_players)
     print()
-    for strategy in range(100, 501, 25):
+    test_min = int(input("Enter a minimum test strategy: "))
+    test_max = int(input("Enter a maximum test strategy: "))
+    test_step = int(input("Enter a number to step every test by: "))
+    for strategy in range(test_min, test_max, test_step):
         players[f"Player {num_players}"] = [strategy, 1, 0]
         one_sim_results = run_sim(players, rounds, trials, num_players)
         if strategy not in all_results:
@@ -173,7 +176,6 @@ def main():
     trials = int(input("How many games do you want to simulate? "))
     rounds = int(input("How many rounds per game? "))
     print()
-    # players = get_player_strats(num_players)
     search_strategies(rounds, trials, num_players)
 
 
